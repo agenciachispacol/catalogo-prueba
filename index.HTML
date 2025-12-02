@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Catálogo</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Tailwind CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <body class="min-h-screen bg-gray-50 text-gray-900">
+    <!-- ENCABEZADO -->
+    <header class="w-full bg-white border-b border-gray-200">
+      <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <!-- 🔁 LOGO LOCAL: siempre buscará logo.png en la misma carpeta -->
+          <img
+            src="logo.png"
+            alt="Logo de la marca"
+            class="h-10 w-auto object-contain"
+          />
+          <span class="font-semibold text-lg text-gray-900">
+            AGENCIA CHISPA
+          </span>
+        </div>
+
+        <a
+          id="whatsapp-header-link"
+          href="#"
+          class="inline-flex items-center gap-2 rounded-full border border-emerald-500 px-4 py-2 text-sm font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 transition-colors"
+        >
+          <span>WhatsApp</span>
+          <span id="whatsapp-header-number" class="font-bold"></span>
+        </a>
+      </div>
+    </header>
+
+    <!-- CONTENIDO -->
+    <main class="max-w-6xl mx-auto px-4 py-6">
+      <div class="flex flex-col md:flex-row md:gap-6">
+        <!-- CARRITO -->
+        <section
+          id="cart-section"
+          class="order-1 md:order-2 md:w-80 bg-white rounded-2xl shadow-md border border-gray-100 p-4 md:p-6 mb-6 md:mb-0"
+        >
+          <div class="flex items-center justify-between gap-4 mb-4">
+            <h2 class="text-lg font-semibold flex items-center gap-2">
+              🛒 Carrito
+            </h2>
+            <p class="text-sm text-gray-600">
+              Productos en el carrito:
+              <span id="cart-count" class="font-semibold text-gray-900">0</span>
+            </p>
+          </div>
+
+          <div
+            id="cart-items"
+            class="divide-y divide-gray-100 mb-4 max-h-60 overflow-auto text-sm"
+          ></div>
+
+          <div class="flex flex-col gap-3 mb-4">
+            <div class="text-sm text-gray-700 flex items-center justify-between">
+              <span class="font-semibold">Total:</span>
+              <span id="cart-total" class="font-bold text-gray-900">$0</span>
+            </div>
+            <button
+              id="btn-clear-cart"
+              type="button"
+              class="self-start text-xs px-3 py-1.5 rounded-full border border-gray-300 text-gray-500 hover:bg-gray-100"
+            >
+              Vaciar carrito
+            </button>
+          </div>
+
+          <div class="flex flex-col gap-3 mb-4">
+            <div class="flex flex-col gap-1">
+              <label for="client-name" class="text-xs font-semibold text-gray-700">
+                Nombre del cliente
+              </label>
+              <input
+                id="client-name"
+                type="text"
+                placeholder="Ej: Juan Pérez"
+                class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-emerald-400"
+              />
+            </div>
+            <div class="flex flex-col gap-1">
+              <label for="client-address" class="text-xs font-semibold text-gray-700">
+                Dirección de entrega
+              </label>
+              <input
+                id="client-address"
+                type="text"
+                placeholder="Ej: Calle 123 #45-67, Barrio, Ciudad"
+                class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-emerald-400"
+              />
+            </div>
+            <!-- 🔻 MÉTODO DE PAGO PERSONALIZABLE -->
+            <div class="flex flex-col gap-1">
+              <label for="payment-method" class="text-xs font-semibold text-gray-700">
+                Método de pago
+              </label>
+              <select
+                id="payment-method"
+                class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-emerald-400"
+              >
+                <option value="Contraentrega">Contraentrega</option>
+                <option value="Addi">Addi</option>
+                <option value="Sistecrédito">Sistecrédito</option>
+                <option value="Tarjeta débito o crédito">Tarjeta débito o crédito</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-3">
+            <p class="text-xs text-gray-500">
+              El resumen del pedido, total, dirección y método de pago se enviarán por WhatsApp al vendedor.
+            </p>
+            <button
+              id="btn-send-order"
+              type="button"
+              class="inline-flex items-center justify-center gap-2 rounded-full bg-emerald-500 text-white text-sm font-semibold px-5 py-2 hover:bg-emerald-600 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+            >
+              Enviar pedido por WhatsApp
+            </button>
+          </div>
+        </section>
+
+        <!-- CATÁLOGO -->
+        <section class="order-2 md:order-1 flex-1">
+          <div class="flex flex-col gap-3 mb-4">
+            <div class="flex items-center justify-between">
+              <h1 class="text-xl font-bold">Catálogo de productos</h1>
+            </div>
+
+            <!-- 🔻 FILTROS -->
+            <div class="flex flex-wrap items-center gap-3 text-xs">
+              <div class="flex items-center gap-1">
+                <label for="category-filter" class="text-gray-700">Categoría:</label>
+                <select
+                  id="category-filter"
+                  class="rounded-lg border border-gray-300 bg-white px-2 py-1 focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-emerald-400"
+                >
+                  <option value="">Todas</option>
+                </select>
+              </div>
+
+              <div class="flex items-center gap-1">
+                <label for="availability-filter" class="text-gray-700">Disponible:</label>
+                <select
+                  id="availability-filter"
+                  class="rounded-lg border border-gray-300 bg-white px-2 py-1 focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-emerald-400"
+                >
+                  <option value="">Todas</option>
+                </select>
+              </div>
+
+              <div class="flex items-center gap-1">
+                <label for="size-filter" class="text-gray-700">Talla:</label>
+                <select
+                  id="size-filter"
+                  class="rounded-lg border border-gray-300 bg-white px-2 py-1 focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-emerald-400"
+                >
+                  <option value="">Todas</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div
+            id="product-grid"
+            class="grid grid-cols-2 md:grid-cols-3 gap-4"
+          ></div>
+        </section>
+      </div>
+    </main>
+
+    <!-- BOTÓN VOLVER ARRIBA -->
+    <button
+      id="btn-scroll-top"
+      type="button"
+      class="hidden fixed bottom-4 right-4 z-20 rounded-full shadow-lg bg-white border border-gray-200 px-3 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-50"
+    >
+      ↑ Volver arriba
+    </button>
+
+    <!-- SCRIPT -->
+    <script>
+      /* ========= 1. CONFIGURACIÓN ========= */
+      const CSV_URL =
+        "https://docs.google.com/spreadsheets/d/e/2PACX-1vTxi44qcdcT0zYKAfn_qHFdWaiSHm-gc_Pt_XSzUZu2R1u8jUEzmKdmxgkkSih97SPMls14WXqbliax/pub?gid=0&single=true&output=csv";
+
+      const WHATSAPP_NUMBER = "573160782451"; // solo números
+      const WHATSAPP_NUMBER_VISIBLE = "+57 316 078 2451";
+      const WHATSAPP_MESSAGE_HEADER = encodeURIComponent(
+        "Hola, vi el catálogo y quiero más información."
+      );
+
+      /* ========= 2. UTILIDADES ========= */
+      function configurarWhatsAppHeader() {
+        var headerLink = document.getElementById("whatsapp-header-link");
+        var headerNumberSpan = document.getElementById("whatsapp-header-number");
+        if (!headerLink || !headerNumberSpan) return;
+        var waLink =
+          "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + WHATSAPP_MESSAGE_HEADER;
+        headerLink.href = waLink;
+        headerNumberSpan.textContent = WHATSAPP_NUMBER_VISIBLE;
+      }
+
+      function parsePrice(str) {
+        if (!str) return 0;
+        var clean = String(str)
+          .replace(/[^0-9,.\-]/g, "")
+          .replace(/\./g, "")
+          .replace(",", ".");
+        var val = parseFloat(clean);
+        return isNaN(val) ? 0 : val;
+      }
+
+      function formatPrice(num) {
+        return num.toLocaleString("es-CO", {
+          style: "currency",
+          currency: "COP",
+          minimumFractionDigits: 0
+        });
+      }
+
+      function normalize(text) {
+        return String(text || "")
+          .toLowerCase()
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .trim();
+      }
+
+      /* ========= 3. PARSER CSV ROBUSTO ========= */
+      function parseCSVRow(line, delimiter) {
+        var cols = [];
+        var current = "";
+        var inQuotes = false;
+
+        for (var i = 0; i < line.length; i++) {
+          var c = line[i];
+
+          if (c === '"') {
+            if (inQuotes && i + 1 < line.length && line[i + 1] === '"') {
+              current += '"';
+              i++;
+            } else {
+              inQuotes = !inQuotes;
+            }
+          } else if (c === delimiter && !inQuotes) {
+            cols.push(current);
+            current = "";
+          } else {
+            current += c;
+          }
+        }
+        cols.push(current);
+
+        return cols;
+      }
+
+      function collectImageUrls(list) {
+        var urls = [];
+        list.forEach(function (raw) {
+          if (!raw) return;
+          raw.split(/\s+/).forEach(function (part) {
+            if (/^https?:\/\//i.test(part) && urls.indexOf(part) === -1) {
+              urls.push(part);
+            }
+          });
+        });
+        return urls;
+      }
+
+      function parseCSV(text) {
+        var lines = text.replace(/\r\n/g, "\n").split("\n");
+        lines = lines.filter(function (l) {
+          return l.trim().length > 0;
+        });
+        if (lines.length <= 1) return [];
+
+        // detectar delimitador
+        var firstLine = lines[0];
+        var delimiter = ",";
+        if (
+          firstLine.split(",").length === 1 &&
+          firstLine.indexOf(";") !== -1
+        ) {
+          delimiter = ";";
+        }
+
+        var headerCols = parseCSVRow(firstLine, delimiter).map(function (h) {
+          return h.trim();
+        });
+
+        function idx(nombre) {
+          var target = normalize(nombre);
+          for (var i = 0; i < headerCols.length; i++) {
+            if (normalize(headerCols[i]) === target) return i;
+          }
+          return -1;
+        }
+
+        var iNombre = idx("NOMBRE PRODUCTO");
+        var iCategoria = idx("Categoría");
+        var iDescripcion = idx("Descripción");
+        var iPrecio = idx("Precio (COP)");
+        var iVendor = idx("Vendor");
+        var iDisponible = idx("Disponible");
+        var iColor = idx("Color/Opción 1");
+        var iTalla = idx("Talla");
+        var iFoto1 = idx("FOTO 1");
+        var iFoto2 = idx("FOTO 2");
+        var iFoto3 = idx("FOTO 3");
+        var iFoto4 = idx("FOTO 4");
+
+        var productos = [];
+
+        for (var li = 1; li < lines.length; li++) {
+          var line = lines[li];
+          if (!line.trim()) continue;
+
+          var cols = parseCSVRow(line, delimiter);
+
+          function col(i) {
+            return i >= 0 && i < cols.length ? cols[i].trim() : "";
+          }
+
+          var nombre = col(iNombre);
+          var categoria = col(iCategoria);
+          var descripcion = col(iDescripcion);
+          var precio = col(iPrecio);
+          var etiqueta = col(iVendor);
+          var disponible = col(iDisponible);
+          var color = col(iColor);
+          var tallaStr = col(iTalla);
+
+          // Tallas separadas por coma. Si solo dice "unica"/"única"/"talla única" => sin selector
+          var tallas = [];
+          if (tallaStr) {
+            tallaStr.split(",").forEach(function (part) {
+              var t = part.trim();
+              if (!t) return;
+              tallas.push(t);
+            });
+
+            if (
+              tallas.length === 1 &&
+              normalize(tallas[0]).indexOf("unica") === 0
+            ) {
+              tallas = [];
+            }
+          }
+
+          var foto1Raw = col(iFoto1);
+          var foto2Raw = col(iFoto2);
+          var foto3Raw = col(iFoto3);
+          var foto4Raw = col(iFoto4);
+
+          var imagenes = collectImageUrls([
+            foto1Raw,
+            foto2Raw,
+            foto3Raw,
+            foto4Raw
+          ]);
+          var imagen = imagenes.length > 0 ? imagenes[0] : "";
+
+          productos.push({
+            nombre: nombre,
+            categoria: categoria,
+            descripcion: descripcion,
+            precio: precio,
+            etiqueta: etiqueta,
+            disponible: disponible,
+            color: color,
+            tallas: tallas,
+            imagen: imagen,
+            imagenes: imagenes
+          });
+        }
+
+        return productos;
+      }
+
+      /* ========= 4. CARRITO ========= */
+      var cart = [];
+      var allProducts = [];
+
+      function agregarAlCarrito(producto, talla) {
+        if (!producto || !producto.nombre) return;
+        talla = talla || "";
+        var priceNumber = parsePrice(producto.precio);
+        var existing = null;
+
+        for (var i = 0; i < cart.length; i++) {
+          if (cart[i].nombre === producto.nombre && cart[i].talla === talla) {
+            existing = cart[i];
+            break;
+          }
+        }
+
+        if (existing) {
+          existing.cantidad += 1;
+        } else {
+          cart.push({
+            nombre: producto.nombre,
+            talla: talla,
+            precio: priceNumber,
+            cantidad: 1
+          });
+        }
+        actualizarCarritoUI();
+      }
+
+      function quitarDelCarrito(nombre, talla) {
+        cart = cart.filter(function (item) {
+          return !(item.nombre === nombre && item.talla === talla);
+        });
+        actualizarCarritoUI();
+      }
+
+      function cambiarCantidad(nombre, talla, delta) {
+        for (var i = 0; i < cart.length; i++) {
+          if (cart[i].nombre === nombre && cart[i].talla === talla) {
+            cart[i].cantidad += delta;
+            if (cart[i].cantidad <= 0) {
+              quitarDelCarrito(nombre, talla);
+            }
+            break;
+          }
+        }
+        actualizarCarritoUI();
+      }
+
+      function vaciarCarrito() {
+        cart = [];
+        actualizarCarritoUI();
+      }
+
+      function calcularTotal() {
+        var sum = 0;
+        for (var i = 0; i < cart.length; i++) {
+          sum += cart[i].precio * cart[i].cantidad;
+        }
+        return sum;
+      }
+
+      function actualizarCarritoUI() {
+        var cartItemsDiv = document.getElementById("cart-items");
+        var cartCountSpan = document.getElementById("cart-count");
+        var cartTotalSpan = document.getElementById("cart-total");
+        var btnSendOrder = document.getElementById("btn-send-order");
+
+        if (!cartItemsDiv || !cartCountSpan || !cartTotalSpan || !btnSendOrder)
+          return;
+
+        var totalItems = 0;
+        for (var i = 0; i < cart.length; i++) {
+          totalItems += cart[i].cantidad;
+        }
+        cartCountSpan.textContent = totalItems;
+
+        if (cart.length === 0) {
+          cartItemsDiv.innerHTML =
+            '<p class="text-xs text-gray-500">Aún no has agregado productos al carrito.</p>';
+          cartTotalSpan.textContent = formatPrice(0);
+          btnSendOrder.disabled = true;
+          return;
+        }
+
+        btnSendOrder.disabled = false;
+        cartItemsDiv.innerHTML = "";
+
+        for (var j = 0; j < cart.length; j++) {
+          var item = cart[j];
+          var subtotal = item.precio * item.cantidad;
+          var displayName =
+            item.nombre + (item.talla ? " (" + item.talla + ")" : "");
+
+          var row = document.createElement("div");
+          row.className =
+            "py-2 flex items-center justify-between gap-2 text-xs md:text-sm";
+
+          row.innerHTML =
+            '<div class="flex-1">' +
+            '<p class="font-semibold text-gray-800 line-clamp-1">' +
+            displayName +
+            "</p>" +
+            '<p class="text-[11px] text-gray-500">' +
+            item.cantidad +
+            " x " +
+            formatPrice(item.precio) +
+            "</p>" +
+            "</div>" +
+            '<div class="flex items-center gap-2">' +
+            '<button type="button" class="btn-dec w-6 h-6 rounded-full border border-gray-300 text-gray-600 text-xs flex items-center justify-center hover:bg-gray-100" data-name="' +
+            item.nombre +
+            '" data-talla="' +
+            (item.talla || "") +
+            '">-</button>' +
+            '<span class="w-6 text-center text-xs">' +
+            item.cantidad +
+            "</span>" +
+            '<button type="button" class="btn-inc w-6 h-6 rounded-full border border-gray-300 text-gray-600 text-xs flex items-center justify-center hover:bg-gray-100" data-name="' +
+            item.nombre +
+            '" data-talla="' +
+            (item.talla || "") +
+            '">+</button>' +
+            "</div>" +
+            '<div class="text-right min-w-[70px]">' +
+            '<p class="font-semibold text-gray-800 text-xs md:text-sm">' +
+            formatPrice(subtotal) +
+            "</p>" +
+            '<button type="button" class="btn-rem text-[10px] text-red-500 hover:underline" data-name="' +
+            item.nombre +
+            '" data-talla="' +
+            (item.talla || "") +
+            '">Quitar</button>' +
+            "</div>";
+
+          cartItemsDiv.appendChild(row);
+        }
+
+        cartTotalSpan.textContent = formatPrice(calcularTotal());
+
+        var decBtns = cartItemsDiv.querySelectorAll(".btn-dec");
+        var incBtns = cartItemsDiv.querySelectorAll(".btn-inc");
+        var remBtns = cartItemsDiv.querySelectorAll(".btn-rem");
+
+        decBtns.forEach(function (btn) {
+          btn.onclick = function () {
+            cambiarCantidad(
+              btn.getAttribute("data-name"),
+              btn.getAttribute("data-talla"),
+              -1
+            );
+          };
+        });
+        incBtns.forEach(function (btn) {
+          btn.onclick = function () {
+            cambiarCantidad(
+              btn.getAttribute("data-name"),
+              btn.getAttribute("data-talla"),
+              1
+            );
+          };
+        });
+        remBtns.forEach(function (btn) {
+          btn.onclick = function () {
+            quitarDelCarrito(
+              btn.getAttribute("data-name"),
+              btn.getAttribute("data-talla")
+            );
+          };
+        });
+      }
+
+      /* ========= 5. TARJETAS DE PRODUCTO (CON SLIDER, TALLA Y ZOOM) ========= */
+      function createCard(producto) {
+        var nombre = producto.nombre || "Producto sin nombre";
+        var categoria = producto.categoria || "";
+        var descripcion = producto.descripcion || "";
+        var precio = producto.precio || "";
+        var etiqueta = producto.etiqueta || "";
+        var disponible = producto.disponible || "";
+        var color = producto.color || "";
+        var tallas = producto.tallas || [];
+        var imagenes = producto.imagenes || [];
+        var imagenInicial =
+          imagenes.length > 0
+            ? imagenes[0]
+            : "https://via.placeholder.com/400x300?text=Sin+imagen";
+
+        var card = document.createElement("article");
+        card.className =
+          "group relative bg-white rounded-2xl shadow-md border border-gray-100 overflow-hidden flex flex-col hover:shadow-lg transition-shadow";
+
+        var html =
+          '<div class="relative aspect-[4/3] w-full overflow-hidden bg-gray-100">' +
+          '<img src="' +
+          imagenInicial +
+          '" alt="' +
+          nombre +
+          '" class="product-image w-full h-full object-cover transition-transform duration-300 group-hover:scale-110 cursor-zoom-in" />';
+
+        if (imagenes.length > 1) {
+          html +=
+            '<button type="button" class="btn-img-prev absolute left-2 top-1/2 -translate-y-1/2 rounded-full bg-white/80 text-gray-700 text-xs w-6 h-6 flex items-center justify-center shadow hover:bg-white">‹</button>' +
+            '<button type="button" class="btn-img-next absolute right-2 top-1/2 -translate-y-1/2 rounded-full bg-white/80 text-gray-700 text-xs w-6 h-6 flex items-center justify-center shadow hover:bg-white">›</button>';
+        }
+
+        html += "</div>";
+
+        html += '<div class="flex-1 flex flex-col p-4 gap-2">';
+        html += '<div class="flex items-start justify-between gap-2">';
+        html += "<div>";
+        html +=
+          '<h3 class="font-semibold text-gray-900 text-sm md:text-base leading-snug line-clamp-2">' +
+          nombre +
+          "</h3>";
+        html +=
+          '<p class="text-xs text-gray-500 mt-1">' + categoria + "</p>";
+
+        if (color) {
+          html +=
+            '<p class="text-[11px] text-gray-600 mt-0.5">Color: <span class="font-medium">' +
+            color +
+            "</span></p>";
+        }
+
+        if (disponible) {
+          html +=
+            '<p class="text-[11px] ' +
+            (normalize(disponible) === "si" ||
+            normalize(disponible) === "sí"
+              ? "text-emerald-600"
+              : "text-red-500") +
+            ' mt-0.5">Disponible: <span class="font-medium">' +
+            disponible +
+            "</span></p>";
+        }
+
+        if (tallas.length > 0) {
+          html +=
+            '<p class="text-[11px] text-gray-600 mt-1 mb-0.5">Talla:</p>' +
+            '<select class="select-talla w-full rounded border border-gray-300 bg-white px-2 py-1 text-[11px] focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-emerald-400">';
+          for (var i = 0; i < tallas.length; i++) {
+            html +=
+              '<option value="' +
+              tallas[i] +
+              '"' +
+              (i === 0 ? " selected" : "") +
+              ">" +
+              tallas[i] +
+              "</option>";
+          }
+          html += "</select>";
+        }
+
+        html += "</div>"; // info izquierda
+
+        if (etiqueta) {
+          html +=
+            '<span class="px-2 py-1 rounded-full text-[10px] uppercase tracking-wide font-semibold bg-amber-100 text-amber-800">' +
+            etiqueta +
+            "</span>";
+        }
+
+        html += "</div>"; // header card
+
+        html +=
+          '<p class="text-xs text-gray-600 line-clamp-3 min-h-[3rem]">' +
+          descripcion +
+          "</p>";
+
+        html += '<div class="mt-3 flex items-center justify-between">';
+        html +=
+          '<span class="text-sm font-bold text-gray-900">' +
+          (precio ? formatPrice(parsePrice(precio)) : "") +
+          "</span>";
+        html +=
+          '<button type="button" class="btn-add-cart text-xs font-semibold px-3 py-1.5 rounded-full bg-emerald-500 text-white hover:bg-emerald-600 transition-colors">Agregar al carrito</button>';
+        html += "</div>";
+
+        html += "</div>"; // contenido
+
+        card.innerHTML = html;
+
+        var selectedTalla = tallas.length > 0 ? tallas[0] : "";
+        var tallaSelect = card.querySelector(".select-talla");
+        if (tallaSelect) {
+          tallaSelect.addEventListener("change", function () {
+            selectedTalla = tallaSelect.value;
+          });
+        }
+
+        var addBtn = card.querySelector(".btn-add-cart");
+        addBtn.addEventListener("click", function () {
+          agregarAlCarrito(producto, selectedTalla);
+        });
+
+        if (imagenes.length > 1) {
+          var currentIndex = 0;
+          var imgEl = card.querySelector(".product-image");
+          var prevBtn = card.querySelector(".btn-img-prev");
+          var nextBtn = card.querySelector(".btn-img-next");
+
+          function showImage(idx) {
+            if (!imgEl) return;
+            var len = imagenes.length;
+            var safeIndex = ((idx % len) + len) % len;
+            currentIndex = safeIndex;
+            imgEl.src = imagenes[currentIndex];
+          }
+
+          prevBtn.addEventListener("click", function () {
+            showImage(currentIndex - 1);
+          });
+          nextBtn.addEventListener("click", function () {
+            showImage(currentIndex + 1);
+          });
+        }
+
+        return card;
+      }
+
+      /* ========= 6. FILTROS Y RENDER ========= */
+      function llenarFiltros() {
+        var catSelect = document.getElementById("category-filter");
+        var dispSelect = document.getElementById("availability-filter");
+        var sizeSelect = document.getElementById("size-filter");
+        if (!catSelect || !dispSelect || !sizeSelect) return;
+
+        var catSet = new Set();
+        var dispSet = new Set();
+        var tallaSet = new Set();
+
+        allProducts.forEach(function (p) {
+          if (p.categoria) catSet.add(p.categoria.trim());
+          if (p.disponible) dispSet.add(p.disponible.trim());
+          if (p.tallas && p.tallas.length) {
+            p.tallas.forEach(function (t) {
+              tallaSet.add(t);
+            });
+          }
+        });
+
+        catSelect.innerHTML = '<option value="">Todas</option>';
+        Array.from(catSet)
+          .sort()
+          .forEach(function (cat) {
+            var opt = document.createElement("option");
+            opt.value = cat;
+            opt.textContent = cat;
+            catSelect.appendChild(opt);
+          });
+
+        dispSelect.innerHTML = '<option value="">Todas</option>';
+        Array.from(dispSet)
+          .sort()
+          .forEach(function (d) {
+            var opt = document.createElement("option");
+            opt.value = d;
+            opt.textContent = d;
+            dispSelect.appendChild(opt);
+          });
+
+        sizeSelect.innerHTML = '<option value="">Todas</option>';
+        Array.from(tallaSet)
+          .sort()
+          .forEach(function (t) {
+            var opt = document.createElement("option");
+            opt.value = t;
+            opt.textContent = t;
+            sizeSelect.appendChild(opt);
+          });
+
+        catSelect.onchange = renderCatalog;
+        dispSelect.onchange = renderCatalog;
+        sizeSelect.onchange = renderCatalog;
+      }
+
+      function renderCatalog() {
+        var grid = document.getElementById("product-grid");
+        var catSelect = document.getElementById("category-filter");
+        var dispSelect = document.getElementById("availability-filter");
+        var sizeSelect = document.getElementById("size-filter");
+        if (!grid) return;
+
+        var catFilter = catSelect ? catSelect.value : "";
+        var dispFilter = dispSelect ? dispSelect.value : "";
+        var sizeFilter = sizeSelect ? sizeSelect.value : "";
+
+        grid.innerHTML = "";
+
+        allProducts.forEach(function (prod) {
+          if (catFilter && prod.categoria !== catFilter) return;
+          if (
+            dispFilter &&
+            normalize(prod.disponible) !== normalize(dispFilter)
+          )
+            return;
+          if (sizeFilter) {
+            var hasTalla =
+              prod.tallas &&
+              prod.tallas.find(function (t) {
+                return t === sizeFilter;
+              });
+            if (!hasTalla) return;
+          }
+
+          var cardEl = createCard(prod);
+          grid.appendChild(cardEl);
+        });
+      }
+
+      async function cargarCatalogo() {
+        var grid = document.getElementById("product-grid");
+        if (!grid) return;
+
+        try {
+          var res = await fetch(CSV_URL);
+          var text = await res.text();
+          var productos = parseCSV(text);
+          allProducts = productos;
+          llenarFiltros();
+          renderCatalog();
+        } catch (error) {
+          console.error("Error cargando catálogo:", error);
+          grid.innerHTML =
+            '<div class="col-span-full text-center text-sm text-red-600">No pudimos cargar el catálogo en este momento. Intenta nuevamente más tarde.</div>';
+        }
+      }
+
+      /* ========= 7. WHATSAPP PEDIDO ========= */
+      function enviarPedidoWhatsApp() {
+        if (cart.length === 0) return;
+
+        var nameInput = document.getElementById("client-name");
+        var addressInput = document.getElementById("client-address");
+        var paymentSelect = document.getElementById("payment-method");
+
+        var nombreCliente = (nameInput.value || "").trim() || "Sin nombre";
+        var direccion = (addressInput.value || "").trim() || "Sin dirección";
+        var metodoPago =
+          (paymentSelect && paymentSelect.value) || "No especificado";
+
+        var mensaje =
+          "Hola, quiero realizar este pedido:%0A%0A" +
+          "🧾 *Resumen del pedido*%0A";
+
+        cart.forEach(function (item) {
+          var subtotal = item.precio * item.cantidad;
+          var displayName =
+            item.nombre + (item.talla ? " (" + item.talla + ")" : "");
+          mensaje +=
+            "- " +
+            displayName +
+            " x " +
+            item.cantidad +
+            ": " +
+            formatPrice(subtotal) +
+            "%0A";
+        });
+
+        mensaje +=
+          "%0A💰 *Total:* " +
+          formatPrice(calcularTotal()) +
+          "%0A" +
+          "💳 *Método de pago:* " +
+          metodoPago +
+          "%0A%0A" +
+          "👤 *Nombre:* " +
+          nombreCliente +
+          "%0A" +
+          "📍 *Dirección:* " +
+          direccion;
+
+        var url = "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + mensaje;
+        window.open(url, "_blank");
+      }
+
+      /* ========= 8. BOTÓN VOLVER ARRIBA ========= */
+      function configurarScrollTop() {
+        var btn = document.getElementById("btn-scroll-top");
+        if (!btn) return;
+
+        window.addEventListener("scroll", function () {
+          if (window.scrollY > 250) {
+            btn.classList.remove("hidden");
+          } else {
+            btn.classList.add("hidden");
+          }
+        });
+
+        btn.addEventListener("click", function () {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      }
+
+      /* ========= 9. INICIALIZAR ========= */
+      document.addEventListener("DOMContentLoaded", function () {
+        configurarWhatsAppHeader();
+        actualizarCarritoUI();
+        cargarCatalogo();
+        configurarScrollTop();
+
+        var clearBtn = document.getElementById("btn-clear-cart");
+        if (clearBtn) clearBtn.addEventListener("click", vaciarCarrito);
+
+        var sendOrderBtn = document.getElementById("btn-send-order");
+        if (sendOrderBtn)
+          sendOrderBtn.addEventListener("click", enviarPedidoWhatsApp);
+      });
+    </script>
+  </body>
+</html>
